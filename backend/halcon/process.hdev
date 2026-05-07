@@ -1,0 +1,26 @@
+* Halcon 人头计数脚本
+* 通过 CLI 方式调用时使用
+* 参数通过命令行传入: image_path, result_file
+
+* 读取图片
+read_image(Image, image_path)
+
+* 转灰度
+rgb1_to_gray(Image, GrayImage)
+
+* 阈值分割（根据实际场景调整阈值）
+threshold(GrayImage, Region, 0, 120)
+
+* 连通域
+connection(Region, ConnectedRegions)
+
+* 按面积筛选人头候选区域
+select_shape(ConnectedRegions, SelectedRegions, 'area', 'and', 500, 10000)
+
+* 计数
+count_obj(SelectedRegions, Count)
+
+* 输出结果到 JSON 文件
+open_file(result_file, 'output', FileHandle)
+fwrite_string(FileHandle, '{"count":' + Count + '}')
+close_file(FileHandle)
